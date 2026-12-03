@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Open in OpenOx</title>
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<style>
+  :root { --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea; --accent: #0099ff; --code: #f0f0f3; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --code: #2c2c2e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif; -webkit-text-size-adjust: 100%; }
+  main { max-width: 520px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom)); }
+  .icon { display: block; width: 72px; height: 72px; border-radius: 16px; margin: 8px auto 16px; }
+  h1 { font-size: 26px; line-height: 1.2; text-align: center; margin: 0 0 8px; letter-spacing: -0.01em; }
+  .lead { text-align: center; color: var(--muted); margin: 0 0 22px; overflow-wrap: anywhere; }
+  ol { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+  li { counter-increment: step; background: var(--card); border-radius: 16px; padding: 16px 16px 16px 58px; margin: 0 0 12px; position: relative; }
+  li::before { content: counter(step); position: absolute; left: 16px; top: 15px; width: 28px; height: 28px; border-radius: 14px; background: var(--accent); color: #000; font-weight: 600; font-size: 15px; display: grid; place-items: center; }
+  h2 { font-size: 17px; margin: 2px 0 4px; }
+  li p { margin: 0 0 10px; color: var(--muted); overflow-wrap: anywhere; }
+  li p:last-child { margin-bottom: 0; }
+  .button { display: block; text-align: center; text-decoration: none; font-weight: 600; border-radius: 12px; padding: 12px 14px; margin: 10px 0 0; background: var(--code); color: var(--text); }
+  .button.primary { background: var(--accent); color: #000; }
+  .link { display: inline-block; margin-top: 8px; color: var(--accent); text-decoration: none; font-size: 15px; }
+  code { font: 600 15px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
+  code.pair-code { white-space: nowrap; overflow-wrap: normal; }
+  .note { color: var(--muted); font-size: 14px; text-align: center; margin: 18px 4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <img class="icon" src="../icon.png" alt="" width="72" height="72">
+  <h1 id="title">Connect this phone to OpenOx</h1>
+  <p class="lead" id="lead"></p>
+  <ol id="steps"></ol>
+  <p class="note" id="note"></p>
+  <noscript><p class="note">Turn on JavaScript, or open this link in Safari.</p></noscript>
+</main>
+<script>
+"use strict";
+const TESTFLIGHT_APP = "itms-beta://beta.itunes.apple.com/v1/app/6842234009";
+const TESTFLIGHT_STORE = "https://apps.apple.com/app/testflight/id899247664";
+const TAILSCALE_STORE = "https://apps.apple.com/app/tailscale/id1470499037";
+const text = {
+  en: {
+    page: "Open in OpenOx",
+    title: "Connect this phone to OpenOx",
+    lead: host => `This code connects this phone to the OpenOx Host on ${host}.`,
+    missing: "This link has no pairing code. On your computer, choose Host › Pair a Phone… in OpenOx to show a new one.",
+    appTitle: "Get the OpenOx app",
+    appBody: "It's on TestFlight. If it's already on this phone, go to the next step.",
+    openTestFlight: "Open in TestFlight",
+    getTestFlight: "No TestFlight? Get it from the App Store",
+    tailnetTitle: "Turn on Tailscale",
+    tailnetBody: host => `${host} is on your Tailscale network. Open Tailscale on this phone and make sure it's connected.`,
+    getTailscale: "Get Tailscale",
+    homeTitle: "Join the same Wi-Fi",
+    homeBody: host => `${host} is on your home network. Connect this phone to the same Wi-Fi.`,
+    otherTitle: "Check this phone can reach your computer",
+    otherBody: host => `The code points to ${host}.`,
+    openTitle: "Open the code in OpenOx",
+    openApp: "Open in OpenOx",
+    manual: (address, code) => `Or in the app, choose Enter address and code, then enter ${address} and ${code}.`,
+    privacy: "The pairing code stays in this link on your phone. It's never sent to this website.",
+  },
+  zh: {
+    page: "在 OpenOx 中打开",
+    title: "把这部手机连接到 OpenOx",
+    lead: host => `这个二维码会把这部手机连接到 ${host} 上的 OpenOx 主机。`,
+    missing: "这个链接里没有配对码。请在电脑上的 OpenOx 中选择“主机 › 配对手机…”，生成新的二维码。",
+    appTitle: "安装 OpenOx App",
+    appBody: "App 通过 TestFlight 提供。手机上已经装好的话，直接看下一步。",
+    openTestFlight: "在 TestFlight 中打开",
+    getTestFlight: "还没有 TestFlight？去 App Store 下载",
+    tailnetTitle: "打开 Tailscale",
+    tailnetBody: host => `${host} 在你的 Tailscale 网络里。请在这部手机上打开 Tailscale，并确认已经连接。`,
+    getTailscale: "获取 Tailscale",
+    homeTitle: "连接同一个 Wi-Fi",
+    homeBody: host => `${host} 在你家的网络里。请把这部手机连到同一个 Wi-Fi。`,
+    otherTitle: "确认手机能访问你的电脑",
+    otherBody: host => `这个二维码指向 ${host}。`,
+    openTitle: "在 OpenOx 中打开配对码",
+    openApp: "在 OpenOx 中打开",
+    manual: (address, code) => `也可以在 App 里选择“输入地址和配对码”，填入 ${address} 和 ${code}。`,
+    privacy: "配对码只在你手机上的这个链接里，不会发送到这个网站。",
+  },
+};
+const t = /^zh/i.test(navigator.language || "") ? text.zh : text.en;
+document.documentElement.lang = t === text.zh ? "zh-Hans" : "en";
+document.title = t.page;
+
+// The invitation is the Host's own pairing link, in `#u=`; it never leaves this phone.
+function invitation() {
+  try {
+    const url = new URL(new URLSearchParams(location.hash.slice(1)).get("u") || "");
+    const match = /^#\/pair\/([A-Za-z0-9-]{4,16})(?:\?host=([A-Za-z0-9-]+)&ca=([a-f0-9]{64}))?$/.exec(url.hash);
+    const loopback = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(url.hostname);
+    if (!match || url.search || (url.pathname !== "/" && url.pathname !== "") || (url.protocol !== "https:" && !loopback)) return null;
+    const route = /\.ts\.net$/i.test(url.hostname) ? "tailnet" : match[3] ? "home" : "other";
+    return { link: url.href, address: url.origin, host: url.host, code: match[1].toUpperCase(), route };
+  } catch { return null; }
+}
+
+function node(tag, attributes, ...children) {
+  const element = document.createElement(tag);
+  for (const [key, value] of Object.entries(attributes || {})) element.setAttribute(key, value);
+  for (const child of children) if (child != null) element.append(child);
+  return element;
+}
+const step = (title, ...body) => node("li", {}, node("h2", {}, title), ...body);
+const button = (label, href, primary) => node("a", { class: primary ? "button primary" : "button", href }, label);
+
+const found = invitation();
+const steps = document.getElementById("steps");
+document.getElementById("title").textContent = t.title;
+document.getElementById("lead").textContent = found ? t.lead(found.host) : t.missing;
+steps.append(step(t.appTitle, node("p", {}, t.appBody), button(t.openTestFlight, TESTFLIGHT_APP),
+  node("a", { class: "link", href: TESTFLIGHT_STORE }, t.getTestFlight)));
+if (found) {
+  if (found.route === "tailnet") steps.append(step(t.tailnetTitle, node("p", {}, t.tailnetBody(found.host)), button(t.getTailscale, TAILSCALE_STORE)));
+  else if (found.route === "home") steps.append(step(t.homeTitle, node("p", {}, t.homeBody(found.host))));
+  else steps.append(step(t.otherTitle, node("p", {}, t.otherBody(found.host))));
+  const manual = node("p", {});
+  const [before, middle, after] = t.manual("\u0000", "\u0001").split(/\u0000|\u0001/);
+  manual.append(before, node("code", {}, found.address), middle, node("code", { class: "pair-code" }, found.code), after);
+  steps.append(step(t.openTitle, button(t.openApp, `openox-agent://pair#u=${encodeURIComponent(found.link)}`, true), manual));
+}
+document.getElementById("note").textContent = t.privacy;
+</script>
+</body>
+</html>

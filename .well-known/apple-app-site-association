@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["8DY44RW89M.com.openox.agent"],
+        "components": [
+          { "/": "/openox/pair", "comment": "OpenOx phone pairing; the invitation is in the fragment" },
+          { "/": "/openox/pair/" }
+        ]
+      }
+    ]
+  }
+}
