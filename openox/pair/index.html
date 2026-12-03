@@ -30,6 +30,9 @@
   code { font: 600 15px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--code); border-radius: 6px; padding: 1px 6px; overflow-wrap: anywhere; }
   code.pair-code { white-space: nowrap; overflow-wrap: normal; }
   .note { color: var(--muted); font-size: 14px; text-align: center; margin: 18px 4px 0; }
+  .how { margin: 0 0 10px; padding: 0 0 0 20px; color: var(--muted); }
+  .how li { counter-increment: none; background: none; border-radius: 0; padding: 0; margin: 0 0 6px; position: static; }
+  .how li::before { content: none; }
 </style>
 </head>
 <body>
@@ -57,13 +60,15 @@ const text = {
     appBody: "It's a free beta on TestFlight. If it's already on this phone, go to the next step.",
     joinTestFlight: "Get OpenOx on TestFlight",
     openTestFlight: "Already invited? Open it in TestFlight",
-    tailnetTitle: "Turn on Tailscale",
-    tailnetBody: host => `${host} is on your Tailscale network. Open Tailscale on this phone and make sure it's connected.`,
+    tailnetTitle: "Turn on Tailscale on this phone",
+    tailnetBody: host => `${host} is on your private Tailscale network. This phone can reach it only while Tailscale is connected.`,
+    tailnetHow: ["Get Tailscale and sign in with the same account you use on your computer.",
+      "Open Tailscale and turn on the switch at the top so it says Connected. If it already says Connected, turn it off and on again."],
     getTailscale: "Get Tailscale",
     homeTitle: "Join the same Wi-Fi",
     homeBody: host => `${host} is on your home network. Connect this phone to the same Wi-Fi.`,
     otherTitle: "Check this phone can reach your computer",
-    otherBody: host => `The code points to ${host}.`,
+    otherBody: host => `The code points to ${host}. Make sure your computer is awake and OpenOx is running on it.`,
     openTitle: "Open the code in OpenOx",
     openApp: "Open in OpenOx",
     manual: (address, code) => `Or in the app, choose Enter address and code, then enter ${address} and ${code}.`,
@@ -78,13 +83,15 @@ const text = {
     appBody: "App 正在 TestFlight 免费公测。手机上已经装好的话，直接看下一步。",
     joinTestFlight: "在 TestFlight 获取 OpenOx",
     openTestFlight: "已经收到邀请？直接在 TestFlight 中打开",
-    tailnetTitle: "打开 Tailscale",
-    tailnetBody: host => `${host} 在你的 Tailscale 网络里。请在这部手机上打开 Tailscale，并确认已经连接。`,
+    tailnetTitle: "在这部手机上打开 Tailscale",
+    tailnetBody: host => `${host} 在你自己的 Tailscale 私人网络里，这部手机只有在 Tailscale 已连接时才能访问它。`,
+    tailnetHow: ["安装 Tailscale，用和电脑上相同的账号登录。",
+      "打开 Tailscale，打开顶部的开关，直到显示 Connected（已连接）。如果已经显示 Connected，就先关掉再重新打开。"],
     getTailscale: "获取 Tailscale",
     homeTitle: "连接同一个 Wi-Fi",
     homeBody: host => `${host} 在你家的网络里。请把这部手机连到同一个 Wi-Fi。`,
     otherTitle: "确认手机能访问你的电脑",
-    otherBody: host => `这个二维码指向 ${host}。`,
+    otherBody: host => `这个二维码指向 ${host}。请确认电脑没有休眠，并且 OpenOx 正在运行。`,
     openTitle: "在 OpenOx 中打开配对码",
     openApp: "在 OpenOx 中打开",
     manual: (address, code) => `也可以在 App 里选择“输入地址和配对码”，填入 ${address} 和 ${code}。`,
@@ -123,7 +130,8 @@ document.getElementById("lead").textContent = found ? t.lead(found.host) : t.mis
 steps.append(step(t.appTitle, node("p", {}, t.appBody), button(t.joinTestFlight, TESTFLIGHT_JOIN),
   node("a", { class: "link", href: TESTFLIGHT_APP }, t.openTestFlight)));
 if (found) {
-  if (found.route === "tailnet") steps.append(step(t.tailnetTitle, node("p", {}, t.tailnetBody(found.host)), button(t.getTailscale, TAILSCALE_STORE)));
+  if (found.route === "tailnet") steps.append(step(t.tailnetTitle, node("p", {}, t.tailnetBody(found.host)),
+    node("ul", { class: "how" }, ...t.tailnetHow.map(line => node("li", {}, line))), button(t.getTailscale, TAILSCALE_STORE)));
   else if (found.route === "home") steps.append(step(t.homeTitle, node("p", {}, t.homeBody(found.host))));
   else steps.append(step(t.otherTitle, node("p", {}, t.otherBody(found.host))));
   const manual = node("p", {});
